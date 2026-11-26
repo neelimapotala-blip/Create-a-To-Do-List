@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+<div class="eyebrow">YOUR PERSONAL WORKSPACE</div>
+<h1>Get things <span>done.</span></h1>
+<p class="sub">A little progress each day adds up to big results.</p>
+<div class="stats">
+<div><strong>{{ counts.total or 0 }}</strong><small>All tasks</small></div>
+<div><strong>{{ counts.active or 0 }}</strong><small>To do</small></div>
+<div><strong>{{ counts.completed or 0 }}</strong><small>Completed</small></div>
+</div>
+<form class="add" action="/add" method="post">
+<input name="title" maxlength="120" placeholder="What needs to get done?" required>
+<button>+ Add task</button>
+</form>
+<div class="listhead"><h2>Your tasks</h2>
+{% if counts.completed %}<form action="/clear-completed" method="post"><button class="clear">Clear completed</button></form>{% endif %}
+</div>
+<nav>
+<a class="{{ 'active' if status=='all' else '' }}" href="/?status=all">All</a>
+<a class="{{ 'active' if status=='active' else '' }}" href="/?status=active">To do</a>
+<a class="{{ 'active' if status=='completed' else '' }}" href="/?status=completed">Completed</a>
+</nav>
+<div class="tasks">
+{% for task in tasks %}
+<div class="task {{ 'done' if task.completed else '' }}">
+<form action="/toggle/{{ task.id }}" method="post"><input type="hidden" name="status" value="{{ status }}"><button class="check">{{ '✓' if task.completed else '' }}</button></form>
+<span>{{ task.title }}</span>
+<form action="/delete/{{ task.id }}" method="post"><input type="hidden" name="status" value="{{ status }}"><button class="delete" aria-label="Delete task">×</button></form>
+</div>
+{% else %}
+<div class="empty"><b>✧</b><strong>No tasks here yet</strong><p>Add a task above to get started.</p></div>
+{% endfor %}
+</div>
+<div class="footnote">✦ &nbsp; Small steps. Big momentum.</div>
+</section>
+{% endblock %}
